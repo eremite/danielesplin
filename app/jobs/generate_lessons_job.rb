@@ -9,8 +9,6 @@ class GenerateLessonsJob < ApplicationJob
       create_questionable_lesson
     elsif liked_lesson.present?
       create_likeable_lesson
-    else
-      create_random_lesson
     end
   end
 
@@ -59,28 +57,8 @@ class GenerateLessonsJob < ApplicationJob
     PROMPT
   end
 
-  def create_random_lesson
-    lesson = user.lessons.new(body: AI.ask(random_lesson_prompt))
-    lesson.title = AI.ask(title_prompt(lesson.body)).to_s.first(255)
-    lesson.save!
-    lesson
-  end
-
-  def random_lesson_prompt
-    <<~PROMPT
-      Generate a short (less than 200 words) lesson with practical knowledge, fascinating information or important
-      context on a random topic. Emphasize accuracy. No title, no introduction, no commentary. Include expert details.
-      Pick something not related to these recent topics: #{recent_topics}.
-      Format in html, no markdown.
-    PROMPT
-  end
-
   def title_prompt(lesson_body)
     "Generate a short title (just a few words, no markdown) for the following:\n#{lesson_body}"
-  end
-
-  def recent_topics
-    user.lessons.order(created_at: :desc).limit(50).pluck(:title).join(', ')
   end
 
 end
