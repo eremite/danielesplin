@@ -10,4 +10,7 @@ production:
     schedule: every 2 hours
   generate_lessons:
     class: GenerateLessonsJob
-    schedule: every 1 hour
+    schedule: every hour at minute 1
+  generate_jokes:
+    class: GenerateLessonsJob
+    schedule: every day at 6am
