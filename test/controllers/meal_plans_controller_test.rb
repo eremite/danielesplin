@@ -7,7 +7,9 @@ class MealPlansControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'create' do
-    post '/meal_plans'
+    AI.stub :ask, 'Ramen' do
+      post '/meal_plans'
+    end
     assert_redirected_to :lessons
   end
 
