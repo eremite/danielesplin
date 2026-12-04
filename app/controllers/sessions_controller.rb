@@ -7,7 +7,7 @@ class SessionsController < ApplicationController
     if user&.authenticate(params[:password])
       user.log('login')
       session[:user_id] = user.id
-      redirect_to :entries
+      redirect_to user.father? ? :lessons : :entries
     else
       redirect_to :root, alert: 'Invalid login or password.'
     end
