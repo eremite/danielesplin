@@ -5,7 +5,7 @@ module AI
   end
 
   def self.ask(prompt)
-    RubyLLM.chat(model: 'gemini-3.5-flash-lite').ask(prompt).content
+    RubyLLM.chat(model: 'gemini-3.8-flash').ask(prompt).content
   end
 
 end
