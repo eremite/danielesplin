@@ -19,6 +19,35 @@ class User < ApplicationRecord
 
   scope :guest, -> { where(role: :guest) }
 
+  def self.sanitize_settings(raw)
+    hash =
+      case raw
+      when ActionController::Parameters
+        raw.to_unsafe_h
+      when Hash
+        raw
+      else
+        {}
+      end
+    normalize_settings_value(hash)
+  end
+
+  def self.normalize_settings_value(value)
+    case value
+    when ActionController::Parameters
+      normalize_settings_value(value.to_unsafe_h)
+    when Hash
+      value.each_with_object({}) do |(k, v), acc|
+        acc[k.to_s] = normalize_settings_value(v)
+      end
+    when Array
+      value.map { |item| normalize_settings_value(item) }
+    else
+      value
+    end
+  end
+  private_class_method :normalize_settings_value
+
   def parent?
     father? || mother?
   end
@@ -64,6 +93,11 @@ class User < ApplicationRecord
     r, g, b = color.delete('#').scan(/../).map(&:hex)
     yiq = ((r * 299) + (g * 587) + (114 * b)) / 1000
     yiq >= 128 ? '#000000' : '#ffffff'
+  end
+
+  def replacements
+    raw = settings.is_a?(Hash) ? settings['replacements'] : {}
+    raw.is_a?(Hash) ? raw : {}
   end
 
 end

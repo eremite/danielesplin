@@ -6,6 +6,29 @@ class UserTest < ActiveSupport::TestCase
     assert users(:base).valid?
   end
 
+  test 'sanitize_settings normalizes nested ActionController::Parameters and arrays to plain hashes with string keys' do
+    params = ActionController::Parameters.new(
+      replacements: ActionController::Parameters.new(brb: 'be right back'),
+      tags: [ActionController::Parameters.new(name: 'work'), 'personal']
+    )
+    result = User.sanitize_settings(params)
+    assert_instance_of Hash, result
+    assert_instance_of Hash, result['replacements']
+    assert_equal({ 'brb' => 'be right back' }, result['replacements'])
+    assert_equal([{ 'name' => 'work' }, 'personal'], result['tags'])
+  end
+
+  test 'sanitize_settings converts plain hashes with symbol keys to string keys' do
+    result = User.sanitize_settings(theme: 'dark', replacements: { omw: 'on my way' })
+    assert_equal({ 'theme' => 'dark', 'replacements' => { 'omw' => 'on my way' } }, result)
+  end
+
+  test 'sanitize_settings returns an empty hash for non-hash non-parameter inputs' do
+    assert_equal({}, User.sanitize_settings(nil))
+    assert_equal({}, User.sanitize_settings('invalid'))
+    assert_equal({}, User.sanitize_settings(123))
+  end
+
   test 'log' do
     user = users(:base)
     user.log_entries.destroy_all
@@ -56,6 +79,11 @@ class UserTest < ActiveSupport::TestCase
     assert_equal '#000000', User.new(color: nil).contrast_color
     assert_equal '#ffffff', User.new(color: '#111111').contrast_color
     assert_equal '#000000', User.new(color: '#eeeeee').contrast_color
+  end
+
+  test 'replacements' do
+    user = User.new(settings: { replacements: { 'hi' => 'hello' } })
+    assert_equal 'hello', user.replacements['hi']
   end
 
 end

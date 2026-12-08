@@ -20,7 +20,7 @@
         = f.label nil, user.name, class: 'btn btn-outline-secondary', for: "user-id-#{user.id}"
   - else
     = f.hidden_field :user_id
-  .mb-3{ data: { controller: 'replacer' } }
+  .mb-3{ data: { controller: 'replacer', replacer_url_value: user_path(f.object.user), replacer_settings_value: f.object.user.settings.to_json } }
     = f.label :body, class: 'form-label col-md-2'
     = f.rich_text_area :body, autofocus: true, tabindex: 3, data: { autosave_target: 'editor', action: 'keydown->replacer#expand' }
   .row.mb-3

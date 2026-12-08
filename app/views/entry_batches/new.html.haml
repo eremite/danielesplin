@@ -14,7 +14,7 @@
     - else
       - style = ''
     .card.mb-3{ style: style }
-      .card-body{ data: { controller: 'replacer' } }
+      .card-body{ data: { controller: 'replacer', replacer_url_value: user_path(user), replacer_settings_value: user.settings.to_json } }
         %h3{ style: "color: #{user.color}; filter: brightness(1.5) contrast(1.2);" }
           = user.name
         = f.fields_for :entry_params_by_user_id do |user_form|

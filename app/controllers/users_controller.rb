@@ -24,9 +24,15 @@ class UsersController < ApplicationController
   def update
     @user = find_user
     if @user.update(safe_params)
-      redirect_to edit_user_url(@user), notice: 'Changes saved.'
+      respond_to do |format|
+        format.html { redirect_to edit_user_url(@user), notice: 'Changes saved.' }
+        format.json { render json: { user: @user }, status: :ok }
+      end
     else
-      render :edit
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_content }
+        format.json { render json: { errors: @user.errors.full_messages }, status: :unprocessable_content }
+      end
     end
   end
 
@@ -46,7 +52,9 @@ class UsersController < ApplicationController
     %i[role born_at].each do |field|
       permitted_attributes << field if Current.user.parent?
     end
-    params.expect(user: [*permitted_attributes])
+    user_params = params.expect(user: [*permitted_attributes, { settings: {} }])
+    user_params[:settings] = User.sanitize_settings(user_params[:settings]) if user_params[:settings].present?
+    user_params
   end
 
   def authorized?

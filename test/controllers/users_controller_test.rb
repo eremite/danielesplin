@@ -19,7 +19,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     User.stub_any_instance :save, false do
       post '/users', params: { user: valid_attributes }
     end
-    assert_response :unprocessable_entity
+    assert_response :unprocessable_content
   end
 
   test 'create valid' do
@@ -41,7 +41,15 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     User.stub_any_instance :update, false do
       put "/users/#{users(:child).id}", params: { user: valid_attributes }
     end
-    assert_response :success
+    assert_response :unprocessable_content
+  end
+
+  test 'update invalid json' do
+    login(:child)
+    User.stub_any_instance :update, false do
+      put "/users/#{users(:child).id}.json", params: { user: valid_attributes }
+    end
+    assert_response :unprocessable_content
   end
 
   test 'update valid' do
@@ -50,6 +58,14 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       put "/users/#{users(:child).id}", params: { user: valid_attributes }
     end
     assert_redirected_to "/users/#{users(:child).id}/edit"
+  end
+
+  test 'update valid json' do
+    login(:child)
+    User.stub_any_instance :update, true do
+      put "/users/#{users(:child).id}.json", params: { user: valid_attributes }
+    end
+    assert_response :ok
   end
 
   test 'destroy' do

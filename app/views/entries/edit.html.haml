@@ -4,7 +4,7 @@
   - if @entry.persisted?
     = button_to 'Delete', @entry, class: 'btn btn-outline-danger float-end', method: :delete, data: { turbo_confirm: "Are you sure you want to delete this entry?" }
 
-  .card.shadow-sm.mt-5{ data: { controller: 'replacer' } }
+  .card.shadow-sm.mt-5{ data: { controller: 'replacer', replacer_url_value: user_path(@entry.user), replacer_settings_value: @entry.user.settings.to_json } }
     .card-header.bg-body-tertiary.d-flex.justify-content-between.align-items-center
       Replacements
     .card-body.d-flex.flex-wrap.p-2{ data: { replacer_target: 'list' } }
