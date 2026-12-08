@@ -12,5 +12,5 @@ production:
     class: GenerateLessonsJob
     schedule: every hour at minute 1
   generate_jokes:
-    class: GenerateLessonsJob
+    class: GenerateJokesJob
     schedule: every day at 6am
