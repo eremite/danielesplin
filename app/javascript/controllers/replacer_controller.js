@@ -9,15 +9,12 @@ export default class extends Controller {
   }
 
   connect() {
-    this.allSettings = { ...(this.settingsValue || {}) }
-    this.replacements = this.sortedCopy(this.allSettings.replacements)
+    this.syncSettings(this.settingsValue)
 
     this.handleUpdate = (event) => {
-      if (event.detail?.sourceId === this.element.id) return
+      if (this.element.id && event.detail?.sourceId === this.element.id) return
       const nextSettings = event.detail?.settings ?? this.settingsValue ?? {}
-      this.allSettings = { ...nextSettings }
-      this.replacements = this.sortedCopy(this.allSettings.replacements)
-      this.render()
+      this.syncSettings(nextSettings)
     }
 
     window.addEventListener("replacers:updated", this.handleUpdate)
@@ -26,19 +23,36 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("replacers:updated", this.handleUpdate)
+    this.disposeTooltips()
   }
 
+  syncSettings(nextSettings) {
+    this.allSettings = { ...(nextSettings || {}) }
+    this.replacements = this.sortedCopy(this.allSettings.replacements)
+    this.settingsValue = this.allSettings
+    this.render()
+  }
   sortedCopy(obj) {
     const entries = Object.entries(obj || {}).sort(([a], [b]) => a.localeCompare(b))
     return Object.fromEntries(entries)
   }
 
   initTooltips() {
-    const tooltipTriggerList = this.element.querySelectorAll('[data-bs-toggle="tooltip"]')
+    if (!this.hasListTarget) return
+    const tooltipTriggerList = this.listTarget.querySelectorAll('[data-bs-toggle="tooltip"]')
     tooltipTriggerList.forEach(tooltipTriggerElement => {
       Tooltip.getInstance(tooltipTriggerElement)?.dispose()
       new Tooltip(tooltipTriggerElement)
     })
+  }
+
+  disposeTooltips() {
+    if (!this.hasListTarget) return
+    const tooltipTriggerList = this.listTarget.querySelectorAll('[data-bs-toggle="tooltip"]')
+    tooltipTriggerList.forEach(el => {
+      Tooltip.getInstance(el)?.dispose()
+    })
+    document.querySelectorAll("body > .tooltip").forEach(tip => tip.remove())
   }
 
   add(event) {
@@ -61,12 +75,7 @@ export default class extends Controller {
   }
 
   async saveReplacements() {
-    this.replacements = this.sortedCopy(this.replacements)
-    this.allSettings = {
-      ...this.allSettings,
-      replacements: this.replacements
-    }
-    this.settingsValue = this.allSettings
+    this.syncSettings({ ...this.allSettings, replacements: this.replacements })
     this.render()
 
     if (!this.hasUrlValue) return
@@ -93,10 +102,8 @@ export default class extends Controller {
       }
 
       const data = await response.json()
-      if (data.settings) {
-        this.allSettings = { ...data.settings }
-        this.replacements = this.sortedCopy(this.allSettings.replacements)
-        this.settingsValue = this.allSettings
+      if (data.user && data.user.settings) {
+        this.syncSettings(data.user.settings)
         this.render()
       }
 
@@ -112,6 +119,7 @@ export default class extends Controller {
 
   render() {
     if (!this.hasListTarget) return
+    this.disposeTooltips()
     const entries = Object.entries(this.replacements)
     this.listTarget.innerHTML = entries.map(
       ([shortcut, replacement]) => `
