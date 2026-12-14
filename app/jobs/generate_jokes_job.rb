@@ -28,7 +28,7 @@ class GenerateJokesJob < ApplicationJob
 
   def jokes_lesson_prompt
     <<~PROMPT
-      Generate 2 unique dad jokes formatted in HTML.
+      Generate 2 unique dad jokes. Format in html, not markdown.
       Do NOT use any of these previously generated jokes: #{recent_jokes}
     PROMPT
   end
