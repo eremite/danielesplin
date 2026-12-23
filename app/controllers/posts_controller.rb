@@ -1,7 +1,7 @@
 class PostsController < ApplicationController
 
   def index
-    redirect_to Post.at_desc.past.first
+    redirect_to Post.at_desc.first
   end
 
   def show
@@ -21,7 +21,7 @@ class PostsController < ApplicationController
     if @post.save
       redirect_to :posts, notice: 'Blog Post saved.'
     else
-      render :new
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -30,7 +30,7 @@ class PostsController < ApplicationController
     if @post.update(safe_params)
       redirect_to :posts, notice: 'Post saved.'
     else
-      render :edit
+      render :edit, status: :unprocessable_content
     end
   end
 

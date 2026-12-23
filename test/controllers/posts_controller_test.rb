@@ -19,7 +19,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     Post.stub_any_instance :save, false do
       post '/posts', params: { post: valid_attributes }
     end
-    assert_response :success
+    assert_response :unprocessable_content
   end
 
   test 'create valid' do
