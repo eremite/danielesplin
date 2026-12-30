@@ -3,6 +3,9 @@
 
 blockquote { margin-left: 1rem; font-family: serif }
 
+#slideshows-controller header { display: none }
+#slideshows-controller p { margin-bottom: 0 }
+
 /* Lexxy Rich Text Editor */
 [data-bs-theme="dark"] {
   --lexxy-color-ink: oklch(96% 0 0);

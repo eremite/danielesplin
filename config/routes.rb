@@ -36,6 +36,8 @@ Rails.application.routes.draw do
   post 'pick/:id', to: 'decider_list_picker#create'
   get 'ff', to: 'photo_frames#index'
   get 'ff/:id', to: 'photo_frames#show'
+  get 'ss', to: 'slideshows#index'
+  get 'ss/:slideshow_id/:index', to: 'slideshows#show'
   get 'ai', to: 'chats#new'
 
   resources :sessions, only: [:create, :destroy]
