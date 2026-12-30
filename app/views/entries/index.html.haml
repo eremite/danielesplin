@@ -72,7 +72,7 @@
       = f.submit 'Search', class: 'btn btn-primary'
 
   %hr
-  = render partial: 'shared/calendar', locals: { starts_at: @entry_search.user.born_at, resource: :entries }
+  = render partial: 'shared/calendar', locals: { starts_at: @entry_search.user.born_at, resource: :entries, scope: 'entry_search' }
 
 - if @entry_search.entries.empty?
   .alert.alert-warning

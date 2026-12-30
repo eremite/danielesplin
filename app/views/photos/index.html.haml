@@ -58,7 +58,7 @@
 
   %hr
   = render partial: 'shared/calendar',
-    locals: { starts_at: Photo.where.not(at: nil).order(at: :asc).first&.at, resource: :photos }
+    locals: { starts_at: Photo.where.not(at: nil).order(at: :asc).first&.at, resource: :photos, scope: :photo_search }
 
 .d-flex.flex-wrap.align-items-center
   = render @search.photos
