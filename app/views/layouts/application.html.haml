@@ -16,13 +16,10 @@
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
 
-  - show_full_layout = Current.user.present? && %w[decider_list_picker print_batches].exclude?(controller.controller_name)
   %body.bg-dark.text-light{ id: "#{controller.controller_name.dasherize}-controller" }
     .container
-      - if show_full_layout
+      - if Current.user.present?
         %header= render 'layouts/nav'
-      - elsif controller.controller_name != 'photo_frames'
-        .mt-4
 
       %section.mb-3
         = render 'layouts/flash_hash'
@@ -34,9 +31,3 @@
               = yield
           - else
             .col= yield
-
-      - if show_full_layout
-        %footer
-          %p.text-center.text-muted
-            &copy; #{Time.zone.now.year}
-            = link_to 'Nutritional Bites LLC', 'http://www.nutritionalbites.org', class: 'link-secondary'

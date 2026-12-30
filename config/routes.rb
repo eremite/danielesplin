@@ -34,8 +34,6 @@ Rails.application.routes.draw do
   get 'pick', to: 'decider_list_picker#index'
   get 'pick/:id', to: 'decider_list_picker#new'
   post 'pick/:id', to: 'decider_list_picker#create'
-  get 'ff', to: 'photo_frames#index'
-  get 'ff/:id', to: 'photo_frames#show'
   get 'ss', to: 'slideshows#index'
   get 'ss/:slideshow_id/:index', to: 'slideshows#show'
   get 'ai', to: 'chats#new'
