@@ -11,6 +11,8 @@
                   = link_to url, class: 'btn btn-sm btn-outline-secondary float-start' do
                     %i.bi-download
                     Download
+          .form-check.form-switch{ style: 'padding-left: 3rem' }
+            %input.form-check-input{ type: 'checkbox', role: 'switch', id: "#{carousel_id}-autoplay", title: 'Autoplay' }
           %h5.flex-grow-1.text-center.m-0.px-3
             - photos.each_with_index do |photo, i|
               %span.carousel-captions.collapse{ id: "#{carousel_id}-caption-#{i}", class: i.zero? && 'show' }
@@ -19,7 +21,7 @@
             %button.btn-close{ type: 'button', data: { bs: { dismiss: 'modal' } } }
         - interval = 'false'
         - interval = (params[:interval].presence || 3).to_i * 1000 if controller_name == 'print_batches'
-        - data = { bs: { interval: interval }, controller: "photo-carousel" }
+        - data = { bs: { interval: interval }, controller: 'photo-carousel' }
         .carousel.carousel-dark.carousel-fade.slide{ id: carousel_id, data: data }
           .carousel-inner
             - photos.each_with_index do |photo, i|
