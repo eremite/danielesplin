@@ -21,8 +21,10 @@ class Slideshow < ApplicationRecord
     return 0 if photo&.image.blank?
     if throwback?
       photo.image.previewable? ? 0 : (interval || 90)
+    elsif photo.image.metadata[:duration]
+      photo.image.metadata[:duration].to_i + 1
     else
-      photo.image.metadata[:duration] || interval || 3
+      interval.presence || 3
     end
   end
 
